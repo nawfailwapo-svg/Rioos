@@ -19,6 +19,7 @@ jobs:
           SDK="$PWD/sdks/iPhoneOS16.5.sdk"
           sed -i '1i #import "ui.h"' app/main.m
           sed -i 's/self.view.backgroundColor = \[UIColor colorWithRed:0.06 green:0.08 blue:0.13 alpha:1.0\];/YkzAddBg(self.view);/g' app/main.m
+          python3 app/patch.py
           clang -target arm64-apple-ios13.0 -isysroot "$SDK" -fobjc-arc -O2 -c app/main.m -o main.o
           clang -target arm64-apple-ios13.0 -isysroot "$SDK" -fobjc-arc -O2 -c app/ui.m -o ui.o
           ld64.lld -arch arm64 -platform_version ios 13.0 16.5 -syslibroot "$SDK" -o build/Payload/Ykz.app/Ykz main.o ui.o -lobjc -lSystem -framework UIKit -framework Foundation -framework CoreGraphics -framework QuartzCore
