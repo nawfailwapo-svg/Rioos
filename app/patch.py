@@ -44,12 +44,10 @@ kb = 'UIButton *b1 = YkzButton(@"صفحة المفاتيح (keygen)", [UIColor c
 kb2 = 'UIButton *b1 = YkzButton(@"قناة Telegram", [UIColor colorWithRed:0.15 green:0.55 blue:0.85 alpha:1.0], self, @selector(openTelegram));'
 if kb in s:
     s = s.replace(kb, kb2)
-    print('keygen button -> telegram')
 
 b2def = '    UIButton *b2 = YkzButton(@"قناة Telegram", [UIColor colorWithRed:0.15 green:0.55 blue:0.85 alpha:1.0], self, @selector(openTelegram));\n'
 if b2def in s:
     s = s.replace(b2def, '')
-    print('removed b2')
 
 if '    [self.view addSubview:b2];\n' in s:
     s = s.replace('    [self.view addSubview:b2];\n', '')
@@ -61,7 +59,33 @@ b2c = '''        [b2.leadingAnchor constraintEqualToAnchor:b1.leadingAnchor],
 '''
 if b2c in s:
     s = s.replace(b2c, '')
-    print('removed b2 constraints')
+
+info = '''@interface YkzInfoViewController : UIViewController
+@end
+@implementation YkzInfoViewController
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    self.title = @"معلومات";
+    YkzAddBg(self.view);
+    UIDevice *dv = [UIDevice currentDevice];
+    NSString *txt = [NSString stringWithFormat:@"الإصدار: iOS %@\nالجهاز: %@\nالموديل: %@\nالتطبيق: Appel Mod 1.0", dv.systemVersion, dv.name, dv.model];
+    UILabel *l = YkzLabel(self.view, txt, 15, [UIColor whiteColor]);
+    UILayoutGuide *g = self.view.safeAreaLayoutGuide;
+    [NSLayoutConstraint activateConstraints:@[
+        [l.centerXAnchor constraintEqualToAnchor:g.centerXAnchor],
+        [l.topAnchor constraintEqualToAnchor:g.topAnchor constant:24],
+        [l.leadingAnchor constraintEqualToAnchor:g.leadingAnchor constant:20],
+        [l.trailingAnchor constraintEqualToAnchor:g.trailingAnchor constant:-20],
+    ]];
+}
+@end
+
+'''
+if 'YkzInfoViewController' not in s:
+    s = s.replace('@implementation YkzTabController', info + '@implementation YkzTabController')
+    s = s.replace('        [[SettingsViewController alloc] init],\n    ];', '        [[SettingsViewController alloc] init],\n        [[YkzInfoViewController alloc] init],\n    ];')
+    s = s.replace('@"gear"];', '@"gear", @"info.circle"];')
+    print('info tab added')
 
 open(p, 'w', encoding='utf-8').write(s)
 print('done')
