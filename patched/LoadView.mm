@@ -49,6 +49,23 @@ static BOOL Rioss_KeyValid(NSString *key) {
     return YES;
 }
 
+static void Rioss_CheckBan(NSString *key, void (^cb)(BOOL)) {
+    NSURL *u = [NSURL URLWithString:@"https://nawfailwapo-svg.github.io/Rioos/banned.json"];
+    NSURLSessionDataTask *t = [[NSURLSession sharedSession] dataTaskWithURL:u completionHandler:^(NSData *d, NSURLResponse *r, NSError *e){
+        BOOL banned = NO;
+        if (d) {
+            id a = [NSJSONSerialization JSONObjectWithData:d options:0 error:nil];
+            if ([a isKindOfClass:[NSArray class]]) {
+                for (id x in (NSArray *)a) {
+                    if ([x isKindOfClass:[NSString class]] && [x isEqualToString:key]) { banned = YES; break; }
+                }
+            }
+        }
+        dispatch_async(dispatch_get_main_queue(), ^{ cb(banned); });
+    }];
+    [t resume];
+}
+
 static void Rioss_ShowKeyAlert(void) {
     UIWindow *win = nil;
     for (UIWindow *w in [UIApplication sharedApplication].windows) { if (w.isKeyWindow) { win = w; break; } }
@@ -69,10 +86,18 @@ static void Rioss_ShowKeyAlert(void) {
     [ac addAction:[UIAlertAction actionWithTitle:@"تحقق" style:UIAlertActionStyleDefault handler:^(UIAlertAction *a){
         NSString *k = ac.textFields.firstObject.text;
         if (Rioss_KeyValid(k)) {
-            [[NSUserDefaults standardUserDefaults] setObject:k forKey:@"rioss_key"];
-            [[NSUserDefaults standardUserDefaults] synchronize];
-            extraInfo = [MenuLoad new];
-            [extraInfo initTapGes];
+            Rioss_CheckBan(k, ^(BOOL banned){
+                if (banned) {
+                    UIAlertController *err = [UIAlertController alertControllerWithTitle:@"Ykz" message:@"الكي محبوس" preferredStyle:UIAlertControllerStyleAlert];
+                    [err addAction:[UIAlertAction actionWithTitle:@"عاود" style:UIAlertActionStyleDefault handler:^(UIAlertAction *b){ Rioss_ShowKeyAlert(); }]];
+                    [top presentViewController:err animated:YES completion:nil];
+                } else {
+                    [[NSUserDefaults standardUserDefaults] setObject:k forKey:@"rioss_key"];
+                    [[NSUserDefaults standardUserDefaults] synchronize];
+                    extraInfo = [MenuLoad new];
+                    [extraInfo initTapGes];
+                }
+            });
         } else {
             UIAlertController *err = [UIAlertController alertControllerWithTitle:@"Ykz" message:@"الكي غالط ولا منتهي" preferredStyle:UIAlertControllerStyleAlert];
             [err addAction:[UIAlertAction actionWithTitle:@"عاود" style:UIAlertActionStyleDefault handler:^(UIAlertAction *b){ Rioss_ShowKeyAlert(); }]];
@@ -85,8 +110,14 @@ static void Rioss_ShowKeyAlert(void) {
 static void Rioss_Start(void) {
     NSString *saved = [[NSUserDefaults standardUserDefaults] stringForKey:@"rioss_key"];
     if (Rioss_KeyValid(saved)) {
-        extraInfo = [MenuLoad new];
-        [extraInfo initTapGes];
+        Rioss_CheckBan(saved, ^(BOOL banned){
+            if (banned) {
+                Rioss_ShowKeyAlert();
+            } else {
+                extraInfo = [MenuLoad new];
+                [extraInfo initTapGes];
+            }
+        });
     } else {
         Rioss_ShowKeyAlert();
     }
@@ -156,12 +187,12 @@ __attribute__((constructor)) static void initialize()
     }
 
     [[UIApplication sharedApplication].keyWindow addSubview:hideRecordView];
-    
+
     if (!_vna) {
          ImGuiDrawView *vc = [[ImGuiDrawView alloc] init];
          _vna = vc;
     }
-     
+
     [ImGuiDrawView showChange:false];
     [hideRecordView addSubview:_vna.view];
 
@@ -178,7 +209,7 @@ __attribute__((constructor)) static void initialize()
     UITapGestureRecognizer *tapGestureRecognizer = [[UITapGestureRecognizer alloc]initWithTarget:self action:@selector(showMenu:)];
     [InvisibleMenuButton addGestureRecognizer:tapGestureRecognizer];
     [[UIApplication sharedApplication].windows[0].rootViewController.view addSubview:InvisibleMenuButton];
-    
+
     VisibleMenuButton = [UIButton buttonWithType:UIButtonTypeRoundedRect];
     VisibleMenuButton.frame = CGRectMake(10, 10, 50, 50);
     VisibleMenuButton.backgroundColor = [UIColor clearColor];
