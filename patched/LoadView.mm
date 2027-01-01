@@ -17,7 +17,7 @@ static MenuLoad *extraInfo;
 #include <time.h>
 #include <string.h>
 
-// ==== RIOSSM KEY SYSTEM ====
+// ==== YKZ KEY SYSTEM ====
 static const char *RIOSS_SECRET = "7933cd753324b080713d2d82c2799da3";
 static const time_t RIOSS_EPOCH = 1767225600; // 2026-01-01 UTC
 
@@ -59,7 +59,7 @@ static void Rioss_ShowKeyAlert(void) {
     }
     UIViewController *top = vc;
     while (top.presentedViewController) top = top.presentedViewController;
-    UIAlertController *ac = [UIAlertController alertControllerWithTitle:@"RIOSSM" message:@"دخل الكي ديالك" preferredStyle:UIAlertControllerStyleAlert];
+    UIAlertController *ac = [UIAlertController alertControllerWithTitle:@"Ykz" message:@"دخل الكي ديالك" preferredStyle:UIAlertControllerStyleAlert];
     [ac addTextFieldWithConfigurationHandler:^(UITextField *tf){
         tf.placeholder = @"XXXX-XXXX-XXXX-XXXX-XX";
         tf.autocapitalizationType = UITextAutocapitalizationTypeAllCharacters;
@@ -74,7 +74,7 @@ static void Rioss_ShowKeyAlert(void) {
             extraInfo = [MenuLoad new];
             [extraInfo initTapGes];
         } else {
-            UIAlertController *err = [UIAlertController alertControllerWithTitle:@"RIOSSM" message:@"الكي غالط ولا منتهي" preferredStyle:UIAlertControllerStyleAlert];
+            UIAlertController *err = [UIAlertController alertControllerWithTitle:@"Ykz" message:@"الكي غالط ولا منتهي" preferredStyle:UIAlertControllerStyleAlert];
             [err addAction:[UIAlertAction actionWithTitle:@"عاود" style:UIAlertActionStyleDefault handler:^(UIAlertAction *b){ Rioss_ShowKeyAlert(); }]];
             [top presentViewController:err animated:YES completion:nil];
         }
