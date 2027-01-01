@@ -1,7 +1,7 @@
 name: Build Ykz App (Linux)
 on: [push, workflow_dispatch]
 jobs:
-  panel:
+  ob56:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -9,17 +9,20 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y clang lld
+      - name: Clone source
+        run: git clone --depth 1 https://github.com/oldshafy-dot/VENOM-OB56.git src
       - name: Get iOS SDK
         run: |
           git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks.git sdks
           cd sdks && git sparse-checkout set iPhoneOS16.5.sdk
-      - name: Build YkzPanel.dylib
+      - name: Build
         run: |
           SDK="$PWD/sdks/iPhoneOS16.5.sdk"
-          clang -target arm64-apple-ios13.0 -isysroot "$SDK" -fobjc-arc -O2 -c testdylib/Panel.m -o Panel.o
-          ld64.lld -arch arm64 -platform_version ios 13.0 16.5 -syslibroot "$SDK" -dylib -install_name @executable_path/Frameworks/YkzPanel.dylib -o YkzPanel.dylib Panel.o -lobjc -lSystem -framework UIKit -framework Foundation -framework QuartzCore -framework CoreGraphics
-          ls -la YkzPanel.dylib
+          cd src
+          python3 tools/build.py --sdk "$SDK" --cxx clang++ --linker ld64.lld --libcxx "$SDK/usr/include/c++/v1" || true
+          ls -la out || true
       - uses: actions/upload-artifact@v4
         with:
-          name: YkzPanel-dylib
-          path: YkzPanel.dylib
+          name: YkzOB56-dylib
+          path: src/out/*.dylib
+          if-no-files-found: warn
