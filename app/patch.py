@@ -60,27 +60,7 @@ b2c = '''        [b2.leadingAnchor constraintEqualToAnchor:b1.leadingAnchor],
 if b2c in s:
     s = s.replace(b2c, '')
 
-info = '''@interface YkzInfoViewController : UIViewController
-@end
-@implementation YkzInfoViewController
-- (void)viewDidLoad {
-    [super viewDidLoad];
-    self.title = @"معلومات";
-    YkzAddBg(self.view);
-    UIDevice *dv = [UIDevice currentDevice];
-    NSString *txt = [NSString stringWithFormat:@"الإصدار: iOS %@\nالجهاز: %@\nالموديل: %@\nالتطبيق: Appel Mod 1.0", dv.systemVersion, dv.name, dv.model];
-    UILabel *l = YkzLabel(self.view, txt, 15, [UIColor whiteColor]);
-    UILayoutGuide *g = self.view.safeAreaLayoutGuide;
-    [NSLayoutConstraint activateConstraints:@[
-        [l.centerXAnchor constraintEqualToAnchor:g.centerXAnchor],
-        [l.topAnchor constraintEqualToAnchor:g.topAnchor constant:24],
-        [l.leadingAnchor constraintEqualToAnchor:g.leadingAnchor constant:20],
-        [l.trailingAnchor constraintEqualToAnchor:g.trailingAnchor constant:-20],
-    ]];
-}
-@end
-
-'''
+info = '@interface YkzInfoViewController : UIViewController\n@end\n@implementation YkzInfoViewController\n- (void)viewDidLoad {\n    [super viewDidLoad];\n    self.title = @"معلومات";\n    YkzAddBg(self.view);\n    UIDevice *dv = [UIDevice currentDevice];\n    NSString *txt = [NSString stringWithFormat:@"الإصدار: iOS %@\\nالجهاز: %@\\nالموديل: %@\\nالتطبيق: Appel Mod 1.0", dv.systemVersion, dv.name, dv.model];\n    UILabel *l = YkzLabel(self.view, txt, 15, [UIColor whiteColor]);\n    UILayoutGuide *g = self.view.safeAreaLayoutGuide;\n    [NSLayoutConstraint activateConstraints:@[\n        [l.centerXAnchor constraintEqualToAnchor:g.centerXAnchor],\n        [l.topAnchor constraintEqualToAnchor:g.topAnchor constant:24],\n        [l.leadingAnchor constraintEqualToAnchor:g.leadingAnchor constant:20],\n        [l.trailingAnchor constraintEqualToAnchor:g.trailingAnchor constant:-20],\n    ]];\n}\n@end\n\n'
 if 'YkzInfoViewController' not in s:
     s = s.replace('@implementation YkzTabController', info + '@implementation YkzTabController')
     s = s.replace('        [[SettingsViewController alloc] init],\n    ];', '        [[SettingsViewController alloc] init],\n        [[YkzInfoViewController alloc] init],\n    ];')
