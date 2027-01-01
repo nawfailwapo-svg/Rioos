@@ -4,7 +4,7 @@
 #include <string.h>
 
 static const char *YKZ_SECRET = "7933cd753324b080713d2d82c2799da3";
-static const time_t YKZ_EPOCH = 1767225600; // 2026-01-01 UTC
+static const time_t YKZ_EPOCH = 1767225600;
 
 static BOOL YkzKeyValid(NSString *key, long *expDayOut) {
     if (!key || key.length == 0) return NO;
@@ -45,11 +45,16 @@ static NSString *YkzExpiryString(long expDay) {
     return [f stringFromDate:d];
 }
 
+static void YkzOpen(NSString *url) {
+    NSURL *u = [NSURL URLWithString:url];
+    if (u) [[UIApplication sharedApplication] openURL:u options:@{} completionHandler:nil];
+}
+
 @interface AppDelegate : UIResponder <UIApplicationDelegate>
 @property (strong, nonatomic) UIWindow *window;
 @end
 
-@interface MainViewController : UIViewController
+@interface YkzTabController : UITabBarController
 @end
 
 static void YkzSetRoot(UIViewController *vc) {
@@ -69,6 +74,18 @@ static UIButton *YkzButton(NSString *title, UIColor *bg, id target, SEL action) 
     return b;
 }
 
+static UILabel *YkzLabel(UIView *inView, NSString *text, CGFloat size, UIColor *color) {
+    UILabel *l = [[UILabel alloc] init];
+    l.text = text;
+    l.textColor = color;
+    l.font = [UIFont systemFontOfSize:size];
+    l.numberOfLines = 0;
+    l.textAlignment = NSTextAlignmentCenter;
+    l.translatesAutoresizingMaskIntoConstraints = NO;
+    [inView addSubview:l];
+    return l;
+}
+
 @interface LoginViewController : UIViewController <UITextFieldDelegate>
 @property (nonatomic, strong) UITextField *field;
 @property (nonatomic, strong) UILabel *msg;
@@ -80,21 +97,9 @@ static UIButton *YkzButton(NSString *title, UIColor *bg, id target, SEL action) 
     [super viewDidLoad];
     self.view.backgroundColor = [UIColor colorWithRed:0.06 green:0.08 blue:0.13 alpha:1.0];
 
-    UILabel *title = [[UILabel alloc] init];
-    title.text = @"Ykz";
+    UILabel *title = YkzLabel(self.view, @"Ykz", 36, [UIColor whiteColor]);
     title.font = [UIFont boldSystemFontOfSize:36];
-    title.textColor = [UIColor whiteColor];
-    title.textAlignment = NSTextAlignmentCenter;
-    title.translatesAutoresizingMaskIntoConstraints = NO;
-    [self.view addSubview:title];
-
-    UILabel *sub = [[UILabel alloc] init];
-    sub.text = @"دخل الكي ديالك";
-    sub.font = [UIFont systemFontOfSize:16];
-    sub.textColor = [UIColor colorWithWhite:0.75 alpha:1];
-    sub.textAlignment = NSTextAlignmentCenter;
-    sub.translatesAutoresizingMaskIntoConstraints = NO;
-    [self.view addSubview:sub];
+    UILabel *sub = YkzLabel(self.view, @"دخل الكي ديالك", 16, [UIColor colorWithWhite:0.75 alpha:1]);
 
     UITextField *f = [[UITextField alloc] init];
     f.placeholder = @"XXXX-XXXX-XXXX-XXXX-XX";
@@ -113,15 +118,8 @@ static UIButton *YkzButton(NSString *title, UIColor *bg, id target, SEL action) 
     UIButton *btn = YkzButton(@"تحقق", [UIColor colorWithRed:0.18 green:0.42 blue:1.0 alpha:1.0], self, @selector(check));
     [self.view addSubview:btn];
 
-    UILabel *msg = [[UILabel alloc] init];
-    msg.text = @"";
-    msg.textColor = [UIColor colorWithRed:1 green:0.4 blue:0.4 alpha:1];
-    msg.font = [UIFont systemFontOfSize:14];
-    msg.textAlignment = NSTextAlignmentCenter;
-    msg.numberOfLines = 0;
-    msg.translatesAutoresizingMaskIntoConstraints = NO;
+    UILabel *msg = YkzLabel(self.view, @"", 14, [UIColor colorWithRed:1 green:0.4 blue:0.4 alpha:1]);
     self.msg = msg;
-    [self.view addSubview:msg];
 
     UILayoutGuide *g = self.view.safeAreaLayoutGuide;
     [NSLayoutConstraint activateConstraints:@[
@@ -154,64 +152,35 @@ static UIButton *YkzButton(NSString *title, UIColor *bg, id target, SEL action) 
     if (YkzKeyValid(k, NULL)) {
         [[NSUserDefaults standardUserDefaults] setObject:k forKey:@"ykz_key"];
         [[NSUserDefaults standardUserDefaults] synchronize];
-        YkzSetRoot([[MainViewController alloc] init]);
+        YkzSetRoot([[YkzTabController alloc] init]);
     } else {
         self.msg.text = @"الكي غالط ولا منتهي";
     }
 }
 @end
 
-@implementation MainViewController
-
+@interface HomeViewController : UIViewController
+@end
+@implementation HomeViewController
 - (void)viewDidLoad {
     [super viewDidLoad];
+    self.title = @"الرئيسية";
     self.view.backgroundColor = [UIColor colorWithRed:0.06 green:0.08 blue:0.13 alpha:1.0];
-
-    UILabel *title = [[UILabel alloc] init];
-    title.text = @"Ykz";
-    title.font = [UIFont boldSystemFontOfSize:32];
-    title.textColor = [UIColor whiteColor];
-    title.textAlignment = NSTextAlignmentCenter;
-    title.translatesAutoresizingMaskIntoConstraints = NO;
-    [self.view addSubview:title];
 
     NSString *k = [[NSUserDefaults standardUserDefaults] stringForKey:@"ykz_key"];
     long expDay = 0;
     YkzKeyValid(k, &expDay);
 
-    UILabel *info = [[UILabel alloc] init];
-    info.text = [NSString stringWithFormat:@"الكي: %@\nصالح حتى: %@", k ?: @"-", YkzExpiryString(expDay)];
-    info.font = [UIFont systemFontOfSize:14];
-    info.textColor = [UIColor colorWithWhite:0.8 alpha:1];
-    info.textAlignment = NSTextAlignmentCenter;
-    info.numberOfLines = 0;
-    info.translatesAutoresizingMaskIntoConstraints = NO;
-    [self.view addSubview:info];
-
+    UILabel *info = YkzLabel(self.view, [NSString stringWithFormat:@"الكي: %@\nصالح حتى: %@", k ?: @"-", YkzExpiryString(expDay)], 14, [UIColor colorWithWhite:0.8 alpha:1]);
     UIButton *b1 = YkzButton(@"صفحة المفاتيح (keygen)", [UIColor colorWithRed:0.18 green:0.42 blue:1.0 alpha:1.0], self, @selector(openKeygen));
-    [self.view addSubview:b1];
-
     UIButton *b2 = YkzButton(@"قناة Telegram", [UIColor colorWithRed:0.15 green:0.55 blue:0.85 alpha:1.0], self, @selector(openTelegram));
+    [self.view addSubview:b1];
     [self.view addSubview:b2];
-
-    UIButton *b3 = YkzButton(@"خروج (حذف الكي)", [UIColor colorWithRed:0.45 green:0.13 blue:0.16 alpha:1.0], self, @selector(logout));
-    [self.view addSubview:b3];
-
-    UILabel *guide = [[UILabel alloc] init];
-    guide.text = @"كيفاش تركّب الـdylib:\n1) فـ ESign: دخل Ykz.dylib ف IPA ديال Free Fire\n2) سيني التطبيق\n3) حل اللعبة و دخل الكي";
-    guide.font = [UIFont systemFontOfSize:14];
-    guide.textColor = [UIColor colorWithWhite:0.7 alpha:1];
-    guide.numberOfLines = 0;
-    guide.textAlignment = NSTextAlignmentCenter;
-    guide.translatesAutoresizingMaskIntoConstraints = NO;
-    [self.view addSubview:guide];
 
     UILayoutGuide *g = self.view.safeAreaLayoutGuide;
     [NSLayoutConstraint activateConstraints:@[
-        [title.centerXAnchor constraintEqualToAnchor:g.centerXAnchor],
-        [title.topAnchor constraintEqualToAnchor:g.topAnchor constant:50],
         [info.centerXAnchor constraintEqualToAnchor:g.centerXAnchor],
-        [info.topAnchor constraintEqualToAnchor:title.bottomAnchor constant:10],
+        [info.topAnchor constraintEqualToAnchor:g.topAnchor constant:30],
         [info.leadingAnchor constraintEqualToAnchor:g.leadingAnchor constant:20],
         [b1.leadingAnchor constraintEqualToAnchor:g.leadingAnchor constant:24],
         [b1.trailingAnchor constraintEqualToAnchor:g.trailingAnchor constant:-24],
@@ -221,28 +190,113 @@ static UIButton *YkzButton(NSString *title, UIColor *bg, id target, SEL action) 
         [b2.trailingAnchor constraintEqualToAnchor:b1.trailingAnchor],
         [b2.topAnchor constraintEqualToAnchor:b1.bottomAnchor constant:12],
         [b2.heightAnchor constraintEqualToConstant:46],
-        [b3.leadingAnchor constraintEqualToAnchor:b1.leadingAnchor],
-        [b3.trailingAnchor constraintEqualToAnchor:b1.trailingAnchor],
-        [b3.topAnchor constraintEqualToAnchor:b2.bottomAnchor constant:12],
-        [b3.heightAnchor constraintEqualToConstant:46],
-        [guide.leadingAnchor constraintEqualToAnchor:g.leadingAnchor constant:24],
-        [guide.trailingAnchor constraintEqualToAnchor:g.trailingAnchor constant:-24],
-        [guide.topAnchor constraintEqualToAnchor:b3.bottomAnchor constant:24],
     ]];
 }
+- (void)openKeygen { YkzOpen(@"https://nawfailwapo-svg.github.io/Rioos/keygen.html"); }
+- (void)openTelegram { YkzOpen(@"https://t.me/appelmod"); }
+@end
 
-- (void)openKeygen {
-    [[UIApplication sharedApplication] openURL:[NSURL URLWithString:@"https://nawfailwapo-svg.github.io/Rioos/keygen.html"] options:@{} completionHandler:nil];
+@interface InstallViewController : UIViewController
+@end
+@implementation InstallViewController
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    self.title = @"تركيب";
+    self.view.backgroundColor = [UIColor colorWithRed:0.06 green:0.08 blue:0.13 alpha:1.0];
+    UILabel *t = YkzLabel(self.view, @"كيفاش تركّب Ykz:\n\n1) فـ ESign: Import ثم دخل Free Fire IPA\n2) Inject ثم زيد Ykz.dylib\n3) Sign ثم Sign with Apple ID\n4) Install\n5) حل اللعبة و دخل الكي", 15, [UIColor whiteColor]);
+    UILayoutGuide *g = self.view.safeAreaLayoutGuide;
+    [NSLayoutConstraint activateConstraints:@[
+        [t.centerXAnchor constraintEqualToAnchor:g.centerXAnchor],
+        [t.topAnchor constraintEqualToAnchor:g.topAnchor constant:24],
+        [t.leadingAnchor constraintEqualToAnchor:g.leadingAnchor constant:20],
+        [t.trailingAnchor constraintEqualToAnchor:g.trailingAnchor constant:-20],
+    ]];
 }
+@end
 
-- (void)openTelegram {
-    [[UIApplication sharedApplication] openURL:[NSURL URLWithString:@"https://t.me/appelmod"] options:@{} completionHandler:nil];
+@interface DNSViewController : UIViewController
+@end
+@implementation DNSViewController
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    self.title = @"DNS";
+    self.view.backgroundColor = [UIColor colorWithRed:0.06 green:0.08 blue:0.13 alpha:1.0];
+    UILabel *t = YkzLabel(self.view, @"DNS ماشي مضموط فـ الـapp\n\nتقدر تبدلو من: Settings ثم Wi-Fi ثم Configure DNS (Manual)", 15, [UIColor whiteColor]);
+    UILayoutGuide *g = self.view.safeAreaLayoutGuide;
+    [NSLayoutConstraint activateConstraints:@[
+        [t.centerXAnchor constraintEqualToAnchor:g.centerXAnchor],
+        [t.topAnchor constraintEqualToAnchor:g.topAnchor constant:24],
+        [t.leadingAnchor constraintEqualToAnchor:g.leadingAnchor constant:20],
+        [t.trailingAnchor constraintEqualToAnchor:g.trailingAnchor constant:-20],
+    ]];
 }
+@end
 
+@interface LogViewController : UIViewController
+@end
+@implementation LogViewController
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    self.title = @"السجل";
+    self.view.backgroundColor = [UIColor colorWithRed:0.06 green:0.08 blue:0.13 alpha:1.0];
+    NSString *k = [[NSUserDefaults standardUserDefaults] stringForKey:@"ykz_key"];
+    long expDay = 0;
+    YkzKeyValid(k, &expDay);
+    NSString *log = [NSString stringWithFormat:@"Ykz v1.0\nالحالة: الكي صالح\nالكي: %@\nصالح حتى: %@", k ?: @"-", YkzExpiryString(expDay)];
+    UILabel *t = YkzLabel(self.view, log, 14, [UIColor whiteColor]);
+    UILayoutGuide *g = self.view.safeAreaLayoutGuide;
+    [NSLayoutConstraint activateConstraints:@[
+        [t.centerXAnchor constraintEqualToAnchor:g.centerXAnchor],
+        [t.topAnchor constraintEqualToAnchor:g.topAnchor constant:24],
+        [t.leadingAnchor constraintEqualToAnchor:g.leadingAnchor constant:20],
+        [t.trailingAnchor constraintEqualToAnchor:g.trailingAnchor constant:-20],
+    ]];
+}
+@end
+
+@interface SettingsViewController : UIViewController
+@end
+@implementation SettingsViewController
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    self.title = @"إعدادات";
+    self.view.backgroundColor = [UIColor colorWithRed:0.06 green:0.08 blue:0.13 alpha:1.0];
+    UIButton *b = YkzButton(@"خروج (حذف الكي)", [UIColor colorWithRed:0.45 green:0.13 blue:0.16 alpha:1.0], self, @selector(logout));
+    [self.view addSubview:b];
+    UILayoutGuide *g = self.view.safeAreaLayoutGuide;
+    [NSLayoutConstraint activateConstraints:@[
+        [b.leadingAnchor constraintEqualToAnchor:g.leadingAnchor constant:24],
+        [b.trailingAnchor constraintEqualToAnchor:g.trailingAnchor constant:-24],
+        [b.topAnchor constraintEqualToAnchor:g.topAnchor constant:40],
+        [b.heightAnchor constraintEqualToConstant:46],
+    ]];
+}
 - (void)logout {
     [[NSUserDefaults standardUserDefaults] removeObjectForKey:@"ykz_key"];
     [[NSUserDefaults standardUserDefaults] synchronize];
     YkzSetRoot([[LoginViewController alloc] init]);
+}
+@end
+
+@implementation YkzTabController
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    NSArray *vcs = @[
+        [[HomeViewController alloc] init],
+        [[InstallViewController alloc] init],
+        [[DNSViewController alloc] init],
+        [[LogViewController alloc] init],
+        [[SettingsViewController alloc] init],
+    ];
+    NSArray *icons = @[@"house", @"square.and.arrow.down", @"network", @"doc.text", @"gear"];
+    NSMutableArray *tabs = [NSMutableArray array];
+    for (int i = 0; i < vcs.count; i++) {
+        UIViewController *vc = vcs[i];
+        vc.tabBarItem = [[UITabBarItem alloc] initWithTitle:vc.title image:[UIImage systemImageNamed:icons[i]] tag:i];
+        [tabs addObject:vc];
+    }
+    self.viewControllers = tabs;
+    self.tabBar.tintColor = [UIColor colorWithRed:0.18 green:0.42 blue:1.0 alpha:1.0];
 }
 @end
 
@@ -252,7 +306,7 @@ static UIButton *YkzButton(NSString *title, UIColor *bg, id target, SEL action) 
     self.window = [[UIWindow alloc] initWithFrame:UIScreen.mainScreen.bounds];
     NSString *k = [[NSUserDefaults standardUserDefaults] stringForKey:@"ykz_key"];
     if (YkzKeyValid(k, NULL)) {
-        self.window.rootViewController = [[MainViewController alloc] init];
+        self.window.rootViewController = [[YkzTabController alloc] init];
     } else {
         self.window.rootViewController = [[LoginViewController alloc] init];
     }
