@@ -12,7 +12,10 @@ jobs:
       - name: Clone source
         run: git clone --depth 1 https://github.com/oldshafy-dot/VENOM-OB56.git src
       - name: Patch identity
-        run: python3 tools/patch_identity.py
+        run: |
+          python3 tools/patch_identity.py
+          sed -i 's/if(std::memcmp(digest,kSeal,sizeof(digest))) std::abort();//g' src/PanelIdentity.cpp
+          grep -c abort src/PanelIdentity.cpp || true
       - name: Patch key gate
         run: |
           python3 tools/patch_key.py
