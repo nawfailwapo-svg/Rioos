@@ -19,6 +19,7 @@ jobs:
         run: |
           python3 tools/patch_key.py
           python3 tools/patch_gate2.py
+          python3 tools/patch_key3.py
           sed -i 's/دخل الكي ديالك/Enter your key/g; s/تحقق/Verify/g' src/load/load.mm
       - name: Get iOS SDK
         run: |
