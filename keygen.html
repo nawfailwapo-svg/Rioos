@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RIOSSM KEYGEN</title>
+<style>
+  body{font-family:-apple-system,system-ui,sans-serif;background:#0f1320;color:#e6ebf5;margin:0;padding:24px;display:flex;justify-content:center}
+  .card{max-width:420px;width:100%;background:#171d2e;border:1px solid #2a3450;border-radius:16px;padding:20px}
+  h1{font-size:20px;margin:0 0 16px;text-align:center}
+  label{display:block;font-size:14px;margin:12px 0 6px;color:#9fb0cc}
+  input{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #2a3450;background:#0f1320;color:#e6ebf5;font-size:16px}
+  button{width:100%;margin-top:16px;padding:13px;border:0;border-radius:10px;background:#2d6cff;color:#fff;font-size:16px;font-weight:600}
+  button:disabled{opacity:.5}
+  #keys{margin-top:16px}
+  .k{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#0f1320;border:1px solid #2a3450;border-radius:10px;padding:10px 12px;margin-top:8px;font-family:ui-monospace,Menlo,monospace;font-size:15px}
+  .k small{display:block;font-family:-apple-system,system-ui,sans-serif;color:#9fb0cc;font-size:12px}
+  .k button{width:auto;margin:0;padding:6px 10px;font-size:13px}
+  .err{color:#ff6b6b;font-size:14px;margin-top:10px;text-align:center}
+</style>
+</head>
+<body>
+<div class="card" id="gate">
+  <h1>RIOSSM KEYGEN</h1>
+  <label>كلمة السر</label>
+  <input id="pw" type="password" autocomplete="off">
+  <button onclick="unlock()">دخول</button>
+  <div class="err" id="err"></div>
+</div>
+
+<div class="card" id="app" style="display:none">
+  <h1>RIOSSM KEYGEN</h1>
+  <label>مدة الصلاحية (أيام)</label>
+  <input id="days" type="number" value="30" min="1" max="3650">
+  <label>عدد الكيهات</label>
+  <input id="count" type="number" value="1" min="1" max="20">
+  <button onclick="gen()">توليد</button>
+  <div id="keys"></div>
+</div>
+
+<script>
+const SECRET = "7933cd753324b080713d2d82c2799da3";
+const EPOCH = Date.UTC(2026,0,1);
+const PWHASH = "10e2c881b6253cab698eca68e8bf27fa8c94d683557a085779b02f9142fb723b";
+
+async function sha256hex(str){
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+}
+
+async function unlock(){
+  const p = document.getElementById("pw").value;
+  const h = await sha256hex(p);
+  if (h === PWHASH) {
+    document.getElementById("gate").style.display = "none";
+    document.getElementById("app").style.display = "block";
+  } else {
+    document.getElementById("err").textContent = "كلمة السر غالطة";
+  }
+}
+
+async function makeKey(days){
+  const d = new Date();
+  const todayDays = Math.floor((Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - EPOCH) / 86400000);
+  const expDay = todayDays + days;
+  const payload = new Uint8Array(4);
+  payload[0] = (expDay >> 8) & 0xff;
+  payload[1] = expDay & 0xff;
+  payload[2] = Math.floor(Math.random()*256);
+  payload[3] = Math.floor(Math.random()*256);
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(SECRET), {name:"HMAC", hash:"SHA-256"}, false, ["sign"]);
+  const sigBuf = await crypto.subtle.sign("HMAC", key, payload);
+  const sig = new Uint8Array(sigBuf).slice(0,5);
+  const all = new Uint8Array(9);
+  all.set(payload, 0); all.set(sig, 4);
+  const hex = [...all].map(b=>b.toString(16).padStart(2,"0")).join("").toUpperCase();
+  const keyStr = hex.replace(/(.{4})(?=.)/g, "$1-");
+  const exp = new Date(EPOCH + expDay*86400000).toISOString().slice(0,10);
+  return {keyStr, exp};
+}
+
+async function gen(){
+  const days = Math.max(1, parseInt(document.getElementById("days").value || "30"));
+  const count = Math.max(1, Math.min(20, parseInt(document.getElementById("count").value || "1")));
+  const box = document.getElementById("keys");
+  box.innerHTML = "";
+  for (let i=0; i<count; i++) {
+    const {keyStr, exp} = await makeKey(days);
+    const div = document.createElement("div");
+    div.className = "k";
+    div.innerHTML = `<div>${keyStr}<small>حتى ${exp}</small></div>`;
+    const b = document.createElement("button");
+    b.textContent = "نسخ";
+    b.onclick = () => { navigator.clipboard.writeText(keyStr); b.textContent = "تم"; setTimeout(()=>b.textContent="نسخ", 1200); };
+    div.appendChild(b);
+    box.appendChild(div);
+  }
+}
+</script>
+</body>
+</html>
