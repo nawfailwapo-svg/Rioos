@@ -8,6 +8,7 @@
 @interface MenuLoad()
 @property (nonatomic, strong) ImGuiDrawView *vna;
 - (ImGuiDrawView*) GetImGuiView;
+- (void)initTapGes;
 @end
 
 static MenuLoad *extraInfo;
