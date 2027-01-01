@@ -31,3 +31,25 @@ jobs:
         with:
           name: Ykz-app-linux
           path: Ykz.ipa
+  testdylib:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld
+      - name: Get iOS SDK
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks.git sdks
+          cd sdks && git sparse-checkout set iPhoneOS16.5.sdk
+      - name: Build YkzTest.dylib
+        run: |
+          SDK="$PWD/sdks/iPhoneOS16.5.sdk"
+          clang -target arm64-apple-ios13.0 -isysroot "$SDK" -fobjc-arc -O2 -c testdylib/Tweak.x -o Tweak.o
+          ld64.lld -arch arm64 -platform_version ios 13.0 16.5 -syslibroot "$SDK" -dylib -install_name @executable_path/Frameworks/YkzTest.dylib -o YkzTest.dylib Tweak.o -lobjc -lSystem -framework UIKit -framework Foundation
+          ls -la YkzTest.dylib
+      - uses: actions/upload-artifact@v4
+        with:
+          name: YkzTest-dylib
+          path: YkzTest.dylib
