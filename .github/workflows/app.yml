@@ -1,0 +1,19 @@
+name: Build Ykz App
+on: [push, workflow_dispatch]
+jobs:
+  app:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build app
+        run: |
+          mkdir -p build/Payload/Ykz.app
+          xcrun -sdk iphoneos clang -arch arm64 -miphoneos-version-min=13.0 -fobjc-arc -O2 -framework UIKit -framework Foundation -framework CoreGraphics -framework QuartzCore app/main.m -o build/Payload/Ykz.app/Ykz
+          cp app/Info.plist build/Payload/Ykz.app/Info.plist
+          printf 'APPL????' > build/Payload/Ykz.app/PkgInfo
+          cd build && zip -qr ../Ykz.ipa Payload
+          ls -la ../Ykz.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ykz-app
+          path: Ykz.ipa
