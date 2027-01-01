@@ -15,10 +15,10 @@ jobs:
         run: |
           python3 tools/patch_identity.py
           sed -i 's/if(std::memcmp(digest,kSeal,sizeof(digest))) std::abort();//g' src/PanelIdentity.cpp
-          grep -c abort src/PanelIdentity.cpp || true
       - name: Patch key gate
         run: |
           python3 tools/patch_key.py
+          python3 tools/patch_gate2.py
           sed -i 's/دخل الكي ديالك/Enter your key/g; s/تحقق/Verify/g' src/load/load.mm
       - name: Get iOS SDK
         run: |
