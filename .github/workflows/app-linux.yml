@@ -46,7 +46,7 @@ jobs:
       - name: Build YkzTest.dylib
         run: |
           SDK="$PWD/sdks/iPhoneOS16.5.sdk"
-          clang -target arm64-apple-ios13.0 -isysroot "$SDK" -fobjc-arc -O2 -c testdylib/Tweak.x -o Tweak.o
+          clang -target arm64-apple-ios13.0 -isysroot "$SDK" -fobjc-arc -O2 -x objective-c -c testdylib/Tweak.x -o Tweak.o
           ld64.lld -arch arm64 -platform_version ios 13.0 16.5 -syslibroot "$SDK" -dylib -install_name @executable_path/Frameworks/YkzTest.dylib -o YkzTest.dylib Tweak.o -lobjc -lSystem -framework UIKit -framework Foundation
           ls -la YkzTest.dylib
       - uses: actions/upload-artifact@v4
