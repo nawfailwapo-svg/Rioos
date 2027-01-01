@@ -11,6 +11,8 @@ jobs:
           sudo apt-get install -y clang lld
       - name: Clone source
         run: git clone --depth 1 https://github.com/oldshafy-dot/VENOM-OB56.git src
+      - name: Patch identity
+        run: python3 tools/patch_identity.py
       - name: Get iOS SDK
         run: |
           git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks.git sdks
