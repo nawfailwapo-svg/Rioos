@@ -14,7 +14,9 @@ jobs:
       - name: Patch identity
         run: python3 tools/patch_identity.py
       - name: Patch key gate
-        run: python3 tools/patch_key.py
+        run: |
+          python3 tools/patch_key.py
+          sed -i 's/دخل الكي ديالك/Enter your key/g; s/تحقق/Verify/g' src/load/load.mm
       - name: Get iOS SDK
         run: |
           git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks.git sdks
