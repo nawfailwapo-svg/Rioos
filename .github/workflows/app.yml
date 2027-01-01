@@ -2,7 +2,7 @@ name: Build Ykz App
 on: [push, workflow_dispatch]
 jobs:
   app:
-    runs-on: macos-latest
+    runs-on: macos-13
     steps:
       - uses: actions/checkout@v4
       - name: Build app
