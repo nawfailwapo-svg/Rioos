@@ -1,0 +1,21 @@
+name: Build Tweak
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          unzip -q RIOSSM-dylib-source.zip
+          git clone --recursive --depth 1 https://github.com/theos/theos.git $HOME/theos
+          export THEOS=$HOME/theos
+          brew install ldid
+          cd privite-main && make package
+          mkdir -p out
+          find .theos -name RIOSSM.dylib -exec cp {} out/ \;
+          ls out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RIOSSM-dylib
+          path: privite-main/out/RIOSSM.dylib
