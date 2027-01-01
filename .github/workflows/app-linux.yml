@@ -1,0 +1,29 @@
+name: Build Ykz App (Linux)
+on: [push, workflow_dispatch]
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld
+      - name: Get iOS SDK
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks.git sdks
+          cd sdks && git sparse-checkout set iPhoneOS16.5.sdk
+      - name: Build app
+        run: |
+          mkdir -p build/Payload/Ykz.app
+          SDK="$PWD/sdks/iPhoneOS16.5.sdk"
+          clang -target arm64-apple-ios13.0 -isysroot "$SDK" -fobjc-arc -O2 -fno-objc-msgsend-selector-stubs -c app/main.m -o main.o
+          ld64.lld -arch arm64 -platform_version ios 13.0 16.5 -syslibroot "$SDK" -o build/Payload/Ykz.app/Ykz main.o -lobjc -lSystem -framework UIKit -framework Foundation -framework CoreGraphics -framework QuartzCore
+          cp app/Info.plist build/Payload/Ykz.app/Info.plist
+          printf 'APPL????' > build/Payload/Ykz.app/PkgInfo
+          cd build && zip -qr ../Ykz.ipa Payload
+          ls -la ../Ykz.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ykz-app-linux
+          path: Ykz.ipa
