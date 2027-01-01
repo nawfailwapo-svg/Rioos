@@ -11,6 +11,8 @@ jobs:
           cp patched/LoadView.mm privite-main/LoadView/LoadView.mm
           sed -i '' 's/RIOS BY CHAMALY OB66/YKZ BY CHAMALY OB66/g' privite-main/ImGuiDrawView.mm privite-main/Helper/Hooks.h
           sed -i '' 's/RIOS AI/YKZ AI/g; s/RIOS FLY/YKZ FLY/g' privite-main/ImGuiDrawView.mm
+          sed -i '' 's/    Zexis(address, function, 4);/    \/\/ Zexis(address, function, 4); \/\/ TEST DISABLED/' privite-main/ImGuiDrawView.mm
+          grep -n "Zexis(address, function, 4)" privite-main/ImGuiDrawView.mm || true
           git clone --recursive --depth 1 https://github.com/theos/theos.git $HOME/theos
           export THEOS=$HOME/theos
           brew install ldid
