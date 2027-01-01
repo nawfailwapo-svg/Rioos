@@ -1,0 +1,24 @@
+name: Build Tweak
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unzip source
+        run: |
+          unzip -q RIOSSM-dylib-source.zip
+          ls privite-main
+
+      - name: Accept Xcode license
+        run: sudo xcodebuild -license accept
+
+      - name: Install Theos
+        run: |
+          git clone --recursive
