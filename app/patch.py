@@ -1,5 +1,3 @@
-import io
-
 p = 'app/main.m'
 s = open(p, encoding='utf-8').read()
 
@@ -10,13 +8,13 @@ old = '''- (void)check {
         [[NSUserDefaults standardUserDefaults] synchronize];
         YkzSetRoot([[YkzTabController alloc] init]);
     } else {
-        self.msg.text = @"Ø§Ù„ÙƒÙŠ ØºØ§Ù„Ø· ÙˆÙ„Ø§ Ù…Ù†ØªÙ‡ÙŠ";
+        self.msg.text = @"الكي غالط ولا منتهي";
     }
 }'''
 
 new = '''- (void)check {
     NSString *k = self.field.text;
-    if (!YkzKeyValid(k, NULL)) { self.msg.text = @"Ø§Ù„ÙƒÙŠ ØºØ§Ù„Ø· ÙˆÙ„Ø§ Ù…Ù†ØªÙ‡ÙŠ"; return; }
+    if (!YkzKeyValid(k, NULL)) { self.msg.text = @"الكي غالط ولا منتهي"; return; }
     __weak typeof(self) weakSelf = self;
     NSURL *u = [NSURL URLWithString:@"https://nawfailwapo-svg.github.io/Rioos/banned.json"];
     [[[NSURLSession sharedSession] dataTaskWithURL:u completionHandler:^(NSData *d, NSURLResponse *r, NSError *e){
@@ -28,7 +26,7 @@ new = '''- (void)check {
             }
         }
         dispatch_async(dispatch_get_main_queue(), ^{
-            if (banned) { weakSelf.msg.text = @"Ø§Ù„ÙƒÙŠ Ù…Ø­Ø¨ÙˆØ³"; return; }
+            if (banned) { weakSelf.msg.text = @"الكي محبوس"; return; }
             [[NSUserDefaults standardUserDefaults] setObject:k forKey:@"ykz_key"];
             [[NSUserDefaults standardUserDefaults] synchronize];
             YkzSetRoot([[YkzTabController alloc] init]);
