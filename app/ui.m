@@ -9,7 +9,6 @@ void YkzAddBg(UIView *v) {
                  (id)[UIColor colorWithRed:0.10 green:0.14 blue:0.28 alpha:1].CGColor];
     g.startPoint = CGPointMake(0, 0);
     g.endPoint = CGPointMake(1, 1);
-    g.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
     [v.layer insertSublayer:g atIndex:0];
 
     CABasicAnimation *a = [CABasicAnimation animationWithKeyPath:@"colors"];
