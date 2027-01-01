@@ -71,19 +71,22 @@ static void YkzShowKeyAlert(void) {
     }];
     [ac addAction:[UIAlertAction actionWithTitle:@"تحقق" style:UIAlertActionStyleDefault handler:^(UIAlertAction *a){
         NSString *k = ac.textFields.firstObject.text;
-        gYkzShown = NO;
         if (YkzKeyValid(k)) {
+            [[NSUserDefaults standardUserDefaults] setObject:k forKey:@"ykz_key"];
+            [[NSUserDefaults standardUserDefaults] synchronize];
             YkzCheckBan(k, ^(BOOL banned){
                 if (banned) {
-                    gYkzState = 0;
-                    YkzPromptOnce();
-                } else {
-                    [[NSUserDefaults standardUserDefaults] setObject:k forKey:@"ykz_key"];
+                    [[NSUserDefaults standardUserDefaults] removeObjectForKey:@"ykz_key"];
                     [[NSUserDefaults standardUserDefaults] synchronize];
                     gYkzState = 0;
+                    gYkzShown = NO;
+                    YkzPromptOnce();
+                } else {
+                    gYkzState = 2;
                 }
             });
         } else {
+            gYkzShown = NO;
             YkzPromptOnce();
         }
     }]];
@@ -96,8 +99,12 @@ static BOOL YkzGate(void) {
     if (gYkzState == 0) {
         gYkzState = 1;
         YkzCheckBan(saved, ^(BOOL banned){
-            if (banned) { gYkzState = 0; YkzPromptOnce(); }
-            else {
+            if (banned) {
+                [[NSUserDefaults standardUserDefaults] removeObjectForKey:@"ykz_key"];
+                gYkzState = 0;
+                gYkzShown = NO;
+                YkzPromptOnce();
+            } else {
                 gYkzState = 2;
             }
         });
@@ -107,8 +114,6 @@ static BOOL YkzGate(void) {
 '''
 
 marker = '#include "../PanelIdentity.h"'
-if marker not in s:
-    marker = '#include "../PanelIdentity.h"'
 s = s.replace(marker, marker + block, 1)
 
 old = '    if (!window) return;\n    PanelVerifyIdentity();'
