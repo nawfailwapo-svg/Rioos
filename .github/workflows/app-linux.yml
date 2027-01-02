@@ -19,6 +19,7 @@ jobs:
           curl -sL https://raw.githubusercontent.com/nawfailwapo-svg/Rioos/main/app/logo.b64 -o logo.png
           export LOGO=$(base64 -w0 logo.png)
           python3 tools/patch_logo.py
+          python3 tools/patch_tabs.py
       - name: Get iOS SDK
         run: |
           git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks.git sdks
