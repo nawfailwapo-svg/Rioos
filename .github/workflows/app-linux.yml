@@ -12,7 +12,10 @@ jobs:
       - name: Clone source
         run: git clone --depth 1 https://github.com/lkzxya-t/FFPanel.dylib.git src
       - name: Patch
-        run: sed -i 's/\[self buildTriggers\];//' src/FFPanel.m
+        run: |
+          sed -i 's/\[self buildTriggers\];//' src/FFPanel.m
+          sed -i 's/l.text = @"FF";/l.text = @"YKZ";/' src/FFPanel.m
+          sed -i 's/@"FF PANEL %@  ·  PRECISION"/@"NOT NOT NORMAL %@"/' src/FFPanel.m
       - name: Get iOS SDK
         run: |
           git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks.git sdks
