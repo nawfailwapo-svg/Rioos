@@ -16,6 +16,9 @@ jobs:
           sed -i 's/\[self buildTriggers\];//' src/FFPanel.m
           sed -i 's/l.text = @"FF";/l.text = @"YKZ";/' src/FFPanel.m
           sed -i 's/@"FF PANEL %@  ·  PRECISION"/@"NOT NOT NORMAL %@"/' src/FFPanel.m
+          curl -sL https://raw.githubusercontent.com/nawfailwapo-svg/Rioos/main/app/logo.b64 -o logo.png
+          export LOGO=$(base64 -w0 logo.png)
+          python3 tools/patch_logo.py
       - name: Get iOS SDK
         run: |
           git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks.git sdks
