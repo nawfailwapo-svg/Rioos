@@ -1,7 +1,7 @@
 name: Build Ykz App (Linux)
 on: [push, workflow_dispatch]
 jobs:
-  objcpanel:
+  ykzpanel:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -9,17 +9,6 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y clang lld
-      - name: Clone source
-        run: git clone --depth 1 https://github.com/lkzxya-t/FFPanel.dylib.git src
-      - name: Patch
-        run: |
-          sed -i 's/\[self buildTriggers\];//' src/FFPanel.m
-          sed -i 's/l.text = @"FF";/l.text = @"YKZ";/' src/FFPanel.m
-          sed -i 's/@"FF PANEL %@  ·  PRECISION"/@"NOT NOT NORMAL %@"/' src/FFPanel.m
-          curl -sL https://raw.githubusercontent.com/nawfailwapo-svg/Rioos/main/app/logo.b64 -o logo.png
-          export LOGO=$(base64 -w0 logo.png)
-          python3 tools/patch_logo.py
-          python3 tools/patch_tabs.py
       - name: Get iOS SDK
         run: |
           git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks.git sdks
@@ -27,10 +16,13 @@ jobs:
       - name: Build
         run: |
           SDK="$PWD/sdks/iPhoneOS16.5.sdk"
-          clang -target arm64-apple-ios13.0 -isysroot "$SDK" -fobjc-arc -O2 -c src/FFPanel.m -o FFPanel.o
-          ld64.lld -arch arm64 -platform_version ios 13.0 16.5 -syslibroot "$SDK" -dylib -install_name @executable_path/Frameworks/Ykz.dylib -o Ykz.dylib FFPanel.o -lobjc -lSystem -framework UIKit -framework Foundation -framework QuartzCore -framework CoreGraphics -undefined dynamic_lookup
-          ls -la Ykz.dylib
+          curl -sL https://raw.githubusercontent.com/nawfailwapo-svg/Rioos/main/app/logo.b64 -o logo.png
+          LOGO=$(base64 -w0 logo.png)
+          sed -i "s|__LOGO__|$LOGO|" app/YkzPanel.m
+          clang -target arm64-apple-ios13.0 -isysroot "$SDK" -fobjc-arc -O2 -c app/YkzPanel.m -o YkzPanel.o
+          ld64.lld -arch arm64 -platform_version ios 13.0 16.5 -syslibroot "$SDK" -dylib -install_name @executable_path/Frameworks/Ykz.dylib -o YkzPanel2.dylib YkzPanel.o -lobjc -lSystem -framework UIKit -framework Foundation -framework QuartzCore -framework CoreGraphics -undefined dynamic_lookup
+          ls -la YkzPanel2.dylib
       - uses: actions/upload-artifact@v4
         with:
-          name: YkzObjC-dylib
-          path: Ykz.dylib
+          name: YkzPanel2-dylib
+          path: YkzPanel2.dylib
