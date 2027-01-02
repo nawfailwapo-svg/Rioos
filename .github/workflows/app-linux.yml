@@ -1,7 +1,7 @@
 name: Build Ykz App (Linux)
 on: [push, workflow_dispatch]
 jobs:
-  ob56:
+  objcpanel:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -10,17 +10,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y clang lld
       - name: Clone source
-        run: git clone --depth 1 https://github.com/oldshafy-dot/VENOM-OB56.git src
-      - name: Patch identity
-        run: |
-          python3 tools/patch_identity.py
-          sed -i 's/if(std::memcmp(digest,kSeal,sizeof(digest))) std::abort();//g' src/PanelIdentity.cpp
-      - name: Patch key gate
-        run: |
-          python3 tools/patch_key.py
-          python3 tools/patch_gate2.py
-          python3 tools/patch_key3.py
-          sed -i 's/دخل الكي ديالك/Enter your key/g; s/تحقق/Verify/g' src/load/load.mm
+        run: git clone --depth 1 https://github.com/lkzxya-t/FFPanel.dylib.git src
       - name: Get iOS SDK
         run: |
           git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks.git sdks
@@ -28,11 +18,10 @@ jobs:
       - name: Build
         run: |
           SDK="$PWD/sdks/iPhoneOS16.5.sdk"
-          cd src
-          python3 tools/build.py --sdk "$SDK" --cxx clang++ --linker ld64.lld --libcxx "$SDK/usr/include/c++/v1" || true
-          ls -la out || true
+          clang -target arm64-apple-ios13.0 -isysroot "$SDK" -fobjc-arc -O2 -c src/FFPanel.m -o FFPanel.o
+          ld64.lld -arch arm64 -platform_version ios 13.0 16.5 -syslibroot "$SDK" -dylib -install_name @executable_path/Frameworks/Ykz.dylib -o Ykz.dylib FFPanel.o -lobjc -lSystem -framework UIKit -framework Foundation -framework QuartzCore -framework CoreGraphics -undefined dynamic_lookup
+          ls -la Ykz.dylib
       - uses: actions/upload-artifact@v4
         with:
-          name: YkzOB56-dylib
-          path: src/out/*.dylib
-          if-no-files-found: warn
+          name: YkzObjC-dylib
+          path: Ykz.dylib
